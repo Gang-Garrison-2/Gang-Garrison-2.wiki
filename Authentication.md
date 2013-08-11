@@ -18,21 +18,21 @@ The addition of the game server complicates things a bit, but the general idea i
 
 The client starts the process by announcing to the game server that he wants to authenticate. In that message, he also transmits his user ID:
 
-    Client -&gt; GameServer: REWARD_REQUEST &lt;user_id&gt;
+    Client -> GameServer: REWARD_REQUEST <user_id>
 
 The game server has a user ID now, but no proof. So he creates a random challenge (see above) and sends it back to the client. The client replies with the signature of the challenge PLUS the server's IP address.
 
-    GameServer -&gt; Client: REWARD_CHALLENGE_CODE &lt;challenge&gt;
-    Client -&gt; GameServer: REWARD_CHALLENGE_RESPONSE hmac_md5(&lt;key&gt;, &lt;challenge&gt;+&lt;gameServerIp&gt;)
+    GameServer -> Client: REWARD_CHALLENGE_CODE <challenge>
+    Client -> GameServer: REWARD_CHALLENGE_RESPONSE hmac_md5(<key>, <challenge>+<gameServerIp>)
     
 Note that the game server can choose the challenge, but he can't figure out the key by doing that. Also, the reply will only be valid for this particular game server, since the client will include his IP in the calculation. This prevents the game server from using the reply to authenticating at a different game server.
 
 Now the game server has a reply, but he can't check the result because he doesn't know the user's secret key. The authentication server does, though, so the game server forwards all the relevant information there. &lt;response&gt; is the client's reply here:
 
-    GameServer -&gt; AuthServer: AUTHENTICATE &lt;response&gt; &lt;challenge&gt; &lt;user_id&gt;
-    AuthServer -&gt; GameServer: OK &lt;user_info&gt;
+    GameServer -> AuthServer: AUTHENTICATE <response> <challenge> <user_id>
+    AuthServer -> GameServer: OK <user_info>
     oder
-    AuthServer -&gt; GameServer: FAIL
+    AuthServer -> GameServer: FAIL
     
 The auth server knows the user's key, and also the game server's IP (since it is the game server who is asking), so it can calculate hmac_md5(&lt;key&gt;, &lt;challenge&gt;+&lt;gameServerIp&gt;) and compare it against the client's response. If it matches, the auth server will send back all the interesting user data - at the moment, only the Haxxy rewards. Otherwise, it will send back a failure code.
 
