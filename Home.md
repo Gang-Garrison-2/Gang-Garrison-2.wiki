@@ -1,0 +1,1 @@
+Welcome to the Gang-Garrison-2 wiki!
