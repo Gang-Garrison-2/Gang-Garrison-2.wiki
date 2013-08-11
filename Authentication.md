@@ -10,7 +10,7 @@ This has the drawback that the key is also transmitted in plaintext, and we don'
 
 The calculation we use is hmac_md5. It takes a key and a message as inputs, and returns a signature of the message that is practically impossible to fake without knowing the key. It is also practically impossible to calculate the key from the message and the signature. hmac_md5 is still considered secure, even though md5 is considered broken.
 
-So the auth server will send <challenge>, and the client replies with hmac_md5(<key>, <challenge>). The server can calculate this value as well, and if the result matches, the client is authenticated.
+So the auth server will send <challenge>, and the client replies with hmac_md5(&lt;key>, <challenge>). The server can calculate this value as well, and if the result matches, the client is authenticated.
 
 ## Adding the game server
 
