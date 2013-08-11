@@ -1,3 +1,3 @@
 Welcome to the Gang-Garrison-2 wiki!
 
-We should really have a Development section
+Right now, we only have the [[Documentation]] section which documents core concepts used in the game code.
