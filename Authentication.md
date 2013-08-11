@@ -10,7 +10,7 @@ This has the drawback that the key is also transmitted in plaintext, and we don'
 
 The calculation we use is hmac_md5. It takes a key and a message as inputs, and returns a signature of the message that is practically impossible to fake without knowing the key. It is also practically impossible to calculate the key from the message and the signature. hmac_md5 is still considered secure, even though md5 is considered broken.
 
-So the auth server will send <challenge>, and the client replies with hmac_md5(&lt;key>, <challenge>). The server can calculate this value as well, and if the result matches, the client is authenticated.
+So the auth server will send &lt;challenge&gt;, and the client replies with hmac_md5(&lt;key&gt;, &lt;challenge&gt;). The server can calculate this value as well, and if the result matches, the client is authenticated.
 
 ## Adding the game server
 
@@ -18,22 +18,22 @@ The addition of the game server complicates things a bit, but the general idea i
 
 The client starts the process by announcing to the game server that he wants to authenticate. In that message, he also transmits his user ID:
 
-    Client -> GameServer: REWARD_REQUEST <user_id>
+    Client -&gt; GameServer: REWARD_REQUEST &lt;user_id&gt;
 
 The game server has a user ID now, but no proof. So he creates a random challenge (see above) and sends it back to the client. The client replies with the signature of the challenge PLUS the server's IP address.
 
-    GameServer -> Client: REWARD_CHALLENGE_CODE <challenge>
-    Client -> GameServer: REWARD_CHALLENGE_RESPONSE hmac_md5(<key>, <challenge>+<gameServerIp>)
+    GameServer -&gt; Client: REWARD_CHALLENGE_CODE &lt;challenge&gt;
+    Client -&gt; GameServer: REWARD_CHALLENGE_RESPONSE hmac_md5(&lt;key&gt;, &lt;challenge&gt;+&lt;gameServerIp&gt;)
     
 Note that the game server can choose the challenge, but he can't figure out the key by doing that. Also, the reply will only be valid for this particular game server, since the client will include his IP in the calculation. This prevents the game server from using the reply to authenticating at a different game server.
 
-Now the game server has a reply, but he can't check the result because he doesn't know the user's secret key. The authentication server does, though, so the game server forwards all the relevant information there. <response> is the client's reply here:
+Now the game server has a reply, but he can't check the result because he doesn't know the user's secret key. The authentication server does, though, so the game server forwards all the relevant information there. &lt;response&gt; is the client's reply here:
 
-    GameServer -> AuthServer: AUTHENTICATE <response> <challenge> <user_id>
-    AuthServer -> GameServer: OK <user_info>
+    GameServer -&gt; AuthServer: AUTHENTICATE &lt;response&gt; &lt;challenge&gt; &lt;user_id&gt;
+    AuthServer -&gt; GameServer: OK &lt;user_info&gt;
     oder
-    AuthServer -> GameServer: FAIL
+    AuthServer -&gt; GameServer: FAIL
     
-The auth server knows the user's key, and also the game server's IP (since it is the game server who is asking), so it can calculate hmac_md5(<key>, <challenge>+<gameServerIp>) and compare it against the client's response. If it matches, the auth server will send back all the interesting user data - at the moment, only the Haxxy rewards. Otherwise, it will send back a failure code.
+The auth server knows the user's key, and also the game server's IP (since it is the game server who is asking), so it can calculate hmac_md5(&lt;key&gt;, &lt;challenge&gt;+&lt;gameServerIp&gt;) and compare it against the client's response. If it matches, the auth server will send back all the interesting user data - at the moment, only the Haxxy rewards. Otherwise, it will send back a failure code.
 
-There is a little snag: The game server will want to authenticate himself to get at his user info, but it might not know its own IP (e.g. if it is behind a NAT router). However, since this is a direct communication with the auth server we don't actually need the extra protection of including the IP. To allow authenticating without the IP check, there is simply a flag in the AUTHENTICATE message which I left out above for clarity. So the game server can just send hmac_md5(<key>, <challenge>) and authenticate that way. This is vulnerable to replay attacks, so if someone sniffs the message he can also authenticate as that server, but since the server can just claim anything to the clients anyway that's not too important.
+There is a little snag: The game server will want to authenticate himself to get at his user info, but it might not know its own IP (e.g. if it is behind a NAT router). However, since this is a direct communication with the auth server we don't actually need the extra protection of including the IP. To allow authenticating without the IP check, there is simply a flag in the AUTHENTICATE message which I left out above for clarity. So the game server can just send hmac_md5(&lt;key&gt;, &lt;challenge&gt;) and authenticate that way. This is vulnerable to replay attacks, so if someone sniffs the message he can also authenticate as that server, but since the server can just claim anything to the clients anyway that's not too important.
